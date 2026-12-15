@@ -61,8 +61,8 @@ const searchIndexRender: SearchRenderHook = {
 export default defineConfig({
     title: "XME-Bot Docs",
     description: "XME-Bot Docs",
-    base: '/',
-    head: [["link", { rel: "icon", href: "https://image.179.life/images/icon.ico" }]],
+    base: "/",
+    head: [["link", { rel: "icon", href: "https://image.179.life/images/deon/icon.webp" }]],
     lang: "zh-CN",
     cleanUrls: true,
     lastUpdated: true,
