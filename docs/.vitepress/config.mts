@@ -68,7 +68,7 @@ export default defineConfig({
     lastUpdated: true,
     themeConfig: {
         externalLinkIcon: true,
-        logo: "https://image.179.life/images/deon/icon.webp",
+        logo: "https://image.179.life/images/deon/icon.ico",
         search: {
             provider: "local",
             options: {
