@@ -62,7 +62,7 @@ export default defineConfig({
     title: "XME-Bot Docs",
     description: "XME-Bot Docs",
     base: "/",
-    head: [["link", { rel: "icon", href: "https://image.179.life/images/deon/icon.webp" }]],
+    head: [["link", { rel: "icon", href: "https://image.179.life/images/deon/icon.ico" }]],
     lang: "zh-CN",
     cleanUrls: true,
     lastUpdated: true,
