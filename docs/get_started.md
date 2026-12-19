@@ -7,48 +7,48 @@
 XME-Deon-Bot 使用 [SnowLuma](https://snowluma.github.io/) 或任意支持 [Onebot V11 协议](https://github.com/botuniverse/onebot-11)的 NTQQ 协议实现作为 QQ 实例
 
 
-> 仓库内 `nonebot/` 目录是一份修改过的 NoneBot 1（支持 `REPORT_SELF_MESSAGE` 等 OneBot 11 扩展事件），
-> 运行时以仓库内这份为准；`requirements.txt` 里的 nonebot 只用来装齐它的依赖。
+> 仓库内 `nonebot/` 目录是一份针对 Snowluma 修改过的 NoneBot 1，
+> `requirements.txt` 里的 nonebot 用于安装其依赖。
 
 ## 目录结构
 
-| 路径                                        | 说明                                                                           |
-| ------------------------------------------- | ------------------------------------------------------------------------------ |
-| `bot.py`                                    | 程序入口：加载插件、执行初始化、启动 NoneBot                                   |
-| `bot_init.py`                               | 启动初始化：建目录、初始化数据文件、生成指令文档、迁移数据库、同步 cloudflared |
-| `watchdog.py` / `start.sh`                  | 生产启动方式：守护进程，崩溃自动重启                                           |
-| `config.py`                                 | NoneBot 与业务配置（SUPERUSERS、端口、群白名单、代理等）                       |
-| `keys.py.template`                          | 密钥模板，复制为 `keys.py` 后填写（`keys.py` 不会进仓库）                      |
-| `character.py` + `characters/`              | 角色系统与文件：bot 的名字、昵称、语气与各类回复文案                           |
-| `ai_configs.json`                           | AI 助手的管理名单与系统提示词                                                  |
-| `xme/plugins/commands/`                     | 指令插件（weather、ai_helper、shop、maimai、games 等）                         |
-| `xme/plugins/server_app/`                   | bot 附带 Web 接口（指令文档页、爱发电 OAuth/Webhook、文件分发等）              |
-| `xme/plugins/event_parsers/`、`schedulers/` | 事件处理器与定时任务                                                           |
-| `xme/xmetools/`                             | 通用工具库（文件、数据库、消息、绘图等）                                       |
-| `nonebot/`                                  | 修改版 NoneBot 1 框架（随仓库分发，勿用 pip 版覆盖）                           |
-| `deploy/cloudflared/`                       | API 服务的 cloudflared 隧道配置（唯一来源，bot 启动时自动同步到 /etc）         |
-| `data/`、`logs/`、`.backup/`                | 运行数据、日志与自动备份（启动时自动创建，不进仓库）                           |
+| 路径                                        | 说明                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `bot.py`                                    | 程序入口                                                                              |
+| `bot_init.py`                               | 启动初始化                                                                            |
+| `watchdog.py` / `start.sh`                  | 守护进程启动入口，可以自动重启 bot                                                    |
+| `config.py`                                 | NoneBot 与业务配置（SUPERUSERS、端口、群白名单、代理等）                              |
+| `keys.py.template`                          | 密钥模板，复制为 `keys.py` 后填写, 用于一些私有内容                                   |
+| `character.py` + `characters/`              | 角色系统与文件：bot 的名字、昵称、语气与各类回复文案，所有文案均需要经过 character 层 |
+| `ai_configs.json`                           | AI 助手的管理名单与系统提示词                                                         |
+| `xme/plugins/commands/`                     | 指令插件（weather、ai_helper、shop、maimai、games 等）                                |
+| `xme/plugins/server_app/`                   | bot 附带的 Web 接口（指令文档页、爱发电 OAuth/Webhook、文件分发等）                   |
+| `xme/plugins/event_parsers/`、`schedulers/` | 事件处理器与定时任务                                                                  |
+| `xme/xmetools/`                             | 通用工具库（文件、数据库、消息、绘图等）                                              |
+| `nonebot/`                                  | 修改版 NoneBot 1 框架                                                                 |
+| `deploy/cloudflared/`                       | API 服务的 cloudflared 隧道配置（bot 启动时会同步到 /etc）                            |
+| `data/`、`logs/`、`.backup/`                | bot 运行数据、日志与自动备份                                                          |
 
 ## 快速上手与构建
 
 ### 环境要求
 
-- **Linux**（推荐，`start.sh`/`watchdog.py` 依赖 bash 与 flock），**Python 3.11**
-- 一个实现 OneBot 11 的协议端，如 [NapCat](https://github.com/NapNeko/NapCatQQ) 或 [SnowLuma](https://snowluma.github.io/)
-- 可选：`cloudflared`（把 Web 接口暴露到公网）、Go 工具链（构建 mai-arcade）
+- 推荐使用 **Linux**，**Python 3.11**
+- 一个实现 OneBot 11 的协议端，如 NapCat 或 SnowLuma （现已转私有，可能需要等未来的其他框架或者备份）
+- 可选：`cloudflared`（把 Web 接口暴露到公网）
 - 部分依赖需要系统库：`pyenchant` 需要 libenchant；浏览器/截图相关功能需要本机有 Chrome/Chromium
 
 ### 1. 拉取仓库并安装依赖
 
 ```bash
-git clone <本仓库> XME-bot-qq
+git clone https://github.com/xzadudu179/XME-bot-qq XME-bot-qq
 cd XME-bot-qq
 python3.11 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` 内置清华 PyPI 镜像。依赖清单以 `requirements.in` 为准，增删依赖后重新编译：
+`requirements.txt` 内置清华 PyPI 镜像。依赖清单以 `requirements.in` 为准，增删依赖后需重新编译：
 
 ```bash
 pip install pip-tools
@@ -66,7 +66,7 @@ cp keys.py.template keys.py
 - `ACCESS_TOKEN`：与协议端约定的鉴权 token，可用 `python -c "import secrets; print(secrets.token_urlsafe(32))"` 生成
 - `LLM_PROVIDERS` 中各 Provider 的 `api_key`（AI 功能需要，如 `GLM_API_KEY`）
 - `SEARCH_PROVIDERS` 的搜索 key（不需要联网搜索可只留免 key 的 duckduckgo）
-- 其余按需：SMTP 邮箱、爱发电系列、天气 key、`DOMAIN` 等
+- 其余按需填写即可：SMTP 邮箱、爱发电系列、天气 key、`DOMAIN` 等
 
 再按需修改 `config.py`，各项含义见文件内注释。
 
